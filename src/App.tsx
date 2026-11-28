@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
 import {ensureProfile,getSession,refreshIfNeeded,signIn,signOut,signUp,type AuthSession} from './lib/supabase';
-import {Search,Home as HomeIcon,Clapperboard,Tv,Sparkles,Film,Bookmark,Plus,Play,ChevronRight,ChevronLeft,Star,Menu,X,SlidersHorizontal,WandSparkles,ArrowUpRight,Check,Globe2,Zap} from 'lucide-react';
+import {Search,Home as HomeIcon,Clapperboard,Tv,Sparkles,Film,Bookmark,Plus,Play,ChevronRight,ChevronLeft,Star,Menu,X,SlidersHorizontal,WandSparkles,ArrowUpRight,Check,Globe2,Zap,LogOut} from 'lucide-react';
 
 type Page='Home'|'Movies'|'Series'|'Anime'|'Shorts'|'Originals'|'Library'|'Studio'|'Search';
 type Item={id:string,title:string,description:string,type:string,genres:string[],year:number,duration:string,rating:string,creator:string,image:string,backdrop:string,badge?:string,progress?:number};
