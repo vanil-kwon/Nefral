@@ -7,3 +7,5 @@
 @media(max-width:520px){.auth-modal{padding:30px 22px 24px}.auth-modal h2{font-size:24px}}
 
 .auth-account .auth-avatar{overflow:hidden}.auth-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.profile-form{width:100%;text-align:left;margin-top:18px}.profile-form>label{display:grid;gap:8px;margin:14px 0;color:#c5c1ce;font-size:10px;font-weight:600}.profile-form input:not([type=file]){width:100%;height:43px;padding:0 12px;border:1px solid #ffffff20;border-radius:7px;background:#0d0d13;color:#f5f4f8;font-size:12px}.profile-form .auth-submit{margin-top:5px}.avatar-upload{padding:12px;border:1px dashed #665486;border-radius:8px;color:#d4c5ff!important;cursor:pointer}.avatar-upload input{font-size:10px;color:#aaa;width:100%}.avatar-upload small{font-size:9px;color:#85818e;font-weight:400}.auth-account .secondary{margin-top:14px}
+
+.avatar{padding:0;overflow:hidden;display:grid;place-items:center}.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
