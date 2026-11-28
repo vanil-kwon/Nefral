@@ -175,3 +175,36 @@ export async function ensureProfile(session: AuthSession): Promise<void> {
     },
   });
 }
+
+
+export type UserProfile = { display_name: string; avatar_path: string | null };
+export async function getProfile(session: AuthSession): Promise<UserProfile> {
+ const rows = await api<UserProfile[]>('/rest/v1/profiles?select=display_name,avatar_path&id=eq.' + encodeURIComponent(session.user.id), { token: session.access_token });
+ return rows[0] || { display_name: String(session.user.user_metadata?.display_name || ''), avatar_path: null };
+}
+export async function updateProfile(session: AuthSession, displayName: string, avatarPath?: string): Promise<void> {
+ await api('/rest/v1/profiles?id=eq.' + encodeURIComponent(session.user.id), { method: 'PATCH', token: session.access_token, prefer: 'return=minimal', body: { display_name: displayName, ...(avatarPath !== undefined ? { avatar_path: avatarPath } : {}), updated_at: new Date().toISOString() } });
+}
+export function getAvatarUrl(path: string | null): string {
+ return path ? SUPABASE_URL + '/storage/v1/object/public/avatars/' + path.split('/').map(encodeURIComponent).join('/') : '';
+}
+export async function uploadAvatar(session: AuthSession, file: File): Promise<string> {
+ ensureConfig();
+ if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Выбери изображение JPG, PNG или WebP.');
+ if (file.size > 3 * 1024 * 1024) throw new Error('Размер изображения должен быть не больше 3 МБ.');
+ const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+ const path = session.user.id + '/' + Date.now() + '.' + extension;
+ const response = await fetch(SUPABASE_URL + '/storage/v1/object/avatars/' + path, { method: 'POST', headers: { apikey: SUPABASE_KEY!, Authorization: 'Bearer ' + session.access_token, 'Content-Type': file.type, 'x-upsert': 'false' }, body: file });
+ if (!response.ok) { const result = await response.json().catch(() => null); throw new Error(result?.message || result?.error || 'Не удалось загрузить аватар.'); }
+ return path;
+}
+export async function getLibrary(session: AuthSession): Promise<string[]> {
+ const rows = await api<{ item_id: string }[]>('/rest/v1/library_items?select=item_id&user_id=eq.' + encodeURIComponent(session.user.id), { token: session.access_token });
+ return rows.map(row => row.item_id);
+}
+export async function addLibraryItem(session: AuthSession, itemId: string): Promise<void> {
+ await api('/rest/v1/library_items', { method: 'POST', token: session.access_token, prefer: 'resolution=ignore-duplicates,return=minimal', body: { user_id: session.user.id, item_id: itemId } });
+}
+export async function removeLibraryItem(session: AuthSession, itemId: string): Promise<void> {
+ await api('/rest/v1/library_items?user_id=eq.' + encodeURIComponent(session.user.id) + '&item_id=eq.' + encodeURIComponent(itemId), { method: 'DELETE', token: session.access_token });
+}
