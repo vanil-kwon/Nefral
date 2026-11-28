@@ -1,0 +1,8 @@
+node_modules/
+dist/
+archive/
+NEFRAL-platform.zip
+.env
+.env.local
+*.log
+*.tsbuildinfo
