@@ -10,3 +10,14 @@
 
 .avatar{padding:0;overflow:hidden;display:grid;place-items:center}.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 \n.player-video{display:block;width:100%;height:100%;max-height:360px;object-fit:contain;background:#050508}\n
+
+.studio-form{display:grid;gap:15px;max-width:680px;margin:20px 0 35px;padding:22px;border:1px solid var(--line);border-radius:12px;background:#111117}
+.studio-form>label,.studio-form-grid label{display:grid;gap:8px;color:#c5c1ce;font-size:10px;font-weight:600}
+.studio-form input,.studio-form textarea,.studio-form select{width:100%;min-width:0;padding:12px;border:1px solid #ffffff20;border-radius:7px;background:#0d0d13;color:#f5f4f8;font:12px 'DM Sans';outline:none}
+.studio-form input,.studio-form select{height:43px}
+.studio-form textarea{resize:vertical;line-height:1.6}
+.studio-form small,.studio-hint{font-size:9px;line-height:1.6;color:#85818e;font-weight:400}
+.studio-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.studio-description{max-width:680px;color:#aaa6b4;font-size:11px;line-height:1.7}
+.studio-form .primary{justify-self:start}
+@media(max-width:520px){.studio-form{padding:17px}.studio-form-grid{grid-template-columns:1fr}}
