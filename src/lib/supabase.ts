@@ -224,6 +224,7 @@ export type CatalogRecord = {
  backdrop_url: string;
  badge: string | null;
  is_featured: boolean;
+ video_url?: string | null;
 };
 
 export async function getCatalog(): Promise<CatalogRecord[]> {
