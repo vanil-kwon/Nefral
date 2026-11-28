@@ -2,7 +2,7 @@ name: Deploy NEFRAL to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, "ai/**"]
     paths:
       - "NEFRAL-platform.zip"
       - ".github/workflows/deploy-pages.yml"
