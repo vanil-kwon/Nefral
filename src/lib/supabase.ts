@@ -257,3 +257,11 @@ export type NewStudioProject = { title: string; description: string; content_typ
 export async function publishStudioProject(session: AuthSession, studio: StudioRecord, project: NewStudioProject): Promise<void> {
  await api('/rest/v1/catalog_items', { method: 'POST', token: session.access_token, prefer: 'return=minimal', body: { ...project, id: crypto.randomUUID(), creator_name: studio.name, rating: 0, badge: null, is_featured: false, is_published: true, sort_order: 1000, studio_id: studio.id, created_by: session.user.id } });
 }
+
+
+export async function getStudioProjects(session: AuthSession): Promise<CatalogRecord[]> {
+ return api<CatalogRecord[]>('/rest/v1/catalog_items?select=id,title,description,content_type,genres,release_year,duration,rating,creator_name,poster_url,backdrop_url,badge,is_featured,video_url&created_by=eq.' + encodeURIComponent(session.user.id) + '&order=created_at.desc&limit=100', { token: session.access_token });
+}
+export async function deleteStudioProject(session: AuthSession, projectId: string): Promise<void> {
+ await api('/rest/v1/catalog_items?id=eq.' + encodeURIComponent(projectId) + '&created_by=eq.' + encodeURIComponent(session.user.id), { method: 'DELETE', token: session.access_token, prefer: 'return=minimal' });
+}
