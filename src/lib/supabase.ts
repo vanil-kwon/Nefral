@@ -227,7 +227,7 @@ export type CatalogRecord = {
 };
 
 export async function getCatalog(): Promise<CatalogRecord[]> {
- return api<CatalogRecord[]>('/rest/v1/catalog_items?select=id,title,description,content_type,genres,release_year,duration,rating,creator_name,poster_url,backdrop_url,badge,is_featured&is_published=eq.true&order=sort_order.asc,created_at.desc&limit=100');
+ return api<CatalogRecord[]>('/rest/v1/catalog_items?select=id,title,description,content_type,genres,release_year,duration,rating,creator_name,poster_url,backdrop_url,badge,is_featured,video_url&is_published=eq.true&order=sort_order.asc,created_at.desc&limit=100');
 }
 
 
