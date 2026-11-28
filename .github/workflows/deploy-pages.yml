@@ -43,6 +43,10 @@ jobs:
         working-directory: site
         run: npm install
 
+      - name: Diagnose TypeScript source
+        working-directory: site
+        run: sed -n '38,43p' src/App.tsx
+
       - name: Build website
         working-directory: site
         run: npm run build -- --base=/Nefral/
