@@ -208,3 +208,24 @@ export async function addLibraryItem(session: AuthSession, itemId: string): Prom
 export async function removeLibraryItem(session: AuthSession, itemId: string): Promise<void> {
  await api('/rest/v1/library_items?user_id=eq.' + encodeURIComponent(session.user.id) + '&item_id=eq.' + encodeURIComponent(itemId), { method: 'DELETE', token: session.access_token });
 }
+
+
+export type CatalogRecord = {
+ id: string;
+ title: string;
+ description: string;
+ content_type: string;
+ genres: string[];
+ release_year: number;
+ duration: string;
+ rating: number | string;
+ creator_name: string;
+ poster_url: string;
+ backdrop_url: string;
+ badge: string | null;
+ is_featured: boolean;
+};
+
+export async function getCatalog(): Promise<CatalogRecord[]> {
+ return api<CatalogRecord[]>('/rest/v1/catalog_items?select=id,title,description,content_type,genres,release_year,duration,rating,creator_name,poster_url,backdrop_url,badge,is_featured&is_published=eq.true&order=sort_order.asc,created_at.desc&limit=100');
+}
