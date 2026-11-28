@@ -3,7 +3,7 @@ import {Search,Home as HomeIcon,Clapperboard,Tv,Sparkles,Film,Bookmark,Plus,Play
 
 type Page='Home'|'Movies'|'Series'|'Anime'|'Shorts'|'Originals'|'Library'|'Studio'|'Search';
 type Item={id:string,title:string,description:string,type:string,genres:string[],year:number,duration:string,rating:string,creator:string,image:string,backdrop:string,badge?:string,progress?:number};
-const NEFRAL='https://i.ibb.co/cc8wK54w/112-20261128174135.png',NEFIR='https://i.ibb.co/RG6C0bJ0/110-20261122220841.png';
+const NEFRAL='https://i.ibb.co/cc8wK54w/112-20261128174135.png',NEFIR='https://i.ibb.co/Z6335RXr/110-20261122220841.png';
 const I={
  space:'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1400&q=85',
  planet:'https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?auto=format&fit=crop&w=1000&q=85',
