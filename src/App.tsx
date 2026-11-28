@@ -118,12 +118,24 @@ export default function App(){
   catch(error){setStudioError(error instanceof Error?error.message:'Не удалось удалить проект')}
  };
  const handlePublishProject=async(e:FormEvent<HTMLFormElement>)=>{
-  e.preventDefault();if(!session||!studioRecord)return;setProjectBusy(true);setStudioError('');
-  const project:NewStudioProject={title:projectTitle.trim(),description:projectDescription.trim(),content_type:projectType,genres:projectGenres.split(',').map(x=>x.trim()).filter(Boolean),release_year:Number(projectYear),duration:projectDuration.trim(),poster_url:projectPoster.trim(),backdrop_url:projectBackdrop.trim()||projectPoster.trim(),video_url:projectVideo.trim()};
-  try{await publishStudioProject(session,studioRecord,project);const [records,owned]=await Promise.all([getCatalog(),getStudioProjects(session)]);setCatalog(records.map(mapCatalogItem));setStudioProjects(owned);setProjectTitle('');setProjectDescription('');setProjectDuration('');setProjectPoster('');setProjectBackdrop('');setProjectVideoFile(null);notify('Проект опубликован в каталоге')}
-  catch(error){setStudioError(error instanceof Error?error.message:'Не удалось опубликовать проект')}
-  finally{setProjectBusy(false)}
+  e.preventDefault();if(!session||!studioRecord)return;setProjectBusy(true);setStudioError('');setUploadProgress(0);
+  const project:NewStudioProject={title:projectTitle.trim(),description:projectDescription.trim(),content_type:projectType,genres:projectGenres.split(',').map(x=>x.trim()).filter(Boolean),release_year:Number(projectYear),duration:projectDuration.trim(),poster_url:projectPoster.trim(),backdrop_url:projectBackdrop.trim()||projectPoster.trim(),video_url:''};
+  let uploadedPath='';
+  try{
+   if(!projectVideoFile)throw new Error('Выбери видеофайл для публикации.');
+   const uploaded=await uploadStudioVideo(session,studioRecord,projectVideoFile,setUploadProgress);
+   uploadedPath=uploaded.path;project.video_url=uploaded.url;
+   await publishStudioProject(session,studioRecord,project);
+   const [records,owned]=await Promise.all([getCatalog(),getStudioProjects(session)]);
+   setCatalog(records.map(mapCatalogItem));setStudioProjects(owned);setProjectTitle('');setProjectDescription('');setProjectDuration('');setProjectPoster('');setProjectBackdrop('');setProjectVideoFile(null);setUploadProgress(0);
+   if(videoInputRef.current)videoInputRef.current.value='';
+   notify('Видео загружено, проект опубликован');
+  }catch(error){
+   if(uploadedPath)deleteStudioVideo(session,uploadedPath).catch(cleanupError=>console.warn('NEFRAL video cleanup:',cleanupError));
+   setStudioError(error instanceof Error?error.message:'Не удалось опубликовать проект');
+  }finally{setProjectBusy(false)}
  };
+
  const saveProfile=async(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();if(!session)return;setProfileBusy(true);setAuthError('');try{await updateProfile(session,profileName.trim()||session.user.email?.split('@')[0]||'NEFRAL');setProfileName(profileName.trim());notify('Профиль сохранён')}catch(error){setAuthError(error instanceof Error?error.message:'Не удалось сохранить профиль')}finally{setProfileBusy(false)}};
  const chooseAvatar=async(e:React.ChangeEvent<HTMLInputElement>)=>{const file=e.target.files?.[0];if(!file||!session)return;setAvatarBusy(true);setAuthError('');try{const path=await uploadAvatar(session,file);await updateProfile(session,profileName.trim()||session.user.email?.split('@')[0]||'NEFRAL',path);setAvatarPath(path);notify('Аватар обновлён')}catch(error){setAuthError(error instanceof Error?error.message:'Не удалось загрузить аватар')}finally{setAvatarBusy(false);e.target.value=''}};
  const logout=async()=>{
