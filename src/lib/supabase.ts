@@ -229,3 +229,14 @@ export type CatalogRecord = {
 export async function getCatalog(): Promise<CatalogRecord[]> {
  return api<CatalogRecord[]>('/rest/v1/catalog_items?select=id,title,description,content_type,genres,release_year,duration,rating,creator_name,poster_url,backdrop_url,badge,is_featured&is_published=eq.true&order=sort_order.asc,created_at.desc&limit=100');
 }
+
+
+export type WatchProgressRecord = { item_id: string; position_seconds: number; duration_seconds: number; completed: boolean; updated_at: string; };
+
+export async function getWatchProgress(session: AuthSession): Promise<WatchProgressRecord[]> {
+ return api<WatchProgressRecord[]>('/rest/v1/watch_progress?select=item_id,position_seconds,duration_seconds,completed,updated_at&user_id=eq.' + encodeURIComponent(session.user.id) + '&completed=eq.false&order=updated_at.desc', { token: session.access_token });
+}
+
+export async function saveWatchProgress(session: AuthSession, itemId: string, positionSeconds: number, durationSeconds: number, completed = false): Promise<void> {
+ await api('/rest/v1/watch_progress?on_conflict=user_id,item_id', { method: 'POST', token: session.access_token, prefer: 'resolution=merge-duplicates,return=minimal', body: { user_id: session.user.id, item_id: itemId, position_seconds: Math.max(0, Math.floor(positionSeconds)), duration_seconds: Math.max(0, Math.floor(durationSeconds)), completed, updated_at: new Date().toISOString() } });
+}
