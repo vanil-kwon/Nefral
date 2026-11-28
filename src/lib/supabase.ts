@@ -241,3 +241,19 @@ export async function getWatchProgress(session: AuthSession): Promise<WatchProgr
 export async function saveWatchProgress(session: AuthSession, itemId: string, positionSeconds: number, durationSeconds: number, completed = false): Promise<void> {
  await api('/rest/v1/watch_progress?on_conflict=user_id,item_id', { method: 'POST', token: session.access_token, prefer: 'resolution=merge-duplicates,return=minimal', body: { user_id: session.user.id, item_id: itemId, position_seconds: Math.max(0, Math.floor(positionSeconds)), duration_seconds: Math.max(0, Math.floor(durationSeconds)), completed, updated_at: new Date().toISOString() } });
 }
+
+
+export type StudioRecord = { id: string; owner_id: string; name: string; slug: string; description: string; logo_url: string | null; };
+export async function getMyStudio(session: AuthSession): Promise<StudioRecord | null> {
+ const rows = await api<StudioRecord[]>('/rest/v1/studios?select=id,owner_id,name,slug,description,logo_url&owner_id=eq.' + encodeURIComponent(session.user.id) + '&limit=1', { token: session.access_token });
+ return rows[0] || null;
+}
+export async function createStudio(session: AuthSession, name: string, slug: string, description: string): Promise<StudioRecord> {
+ const rows = await api<StudioRecord[]>('/rest/v1/studios?select=id,owner_id,name,slug,description,logo_url', { method: 'POST', token: session.access_token, prefer: 'return=representation', body: { owner_id: session.user.id, name, slug, description } });
+ if (!rows[0]) throw new Error('Не удалось создать студию.');
+ return rows[0];
+}
+export type NewStudioProject = { title: string; description: string; content_type: string; genres: string[]; release_year: number; duration: string; poster_url: string; backdrop_url: string; video_url: string; };
+export async function publishStudioProject(session: AuthSession, studio: StudioRecord, project: NewStudioProject): Promise<void> {
+ await api('/rest/v1/catalog_items', { method: 'POST', token: session.access_token, prefer: 'return=minimal', body: { ...project, id: crypto.randomUUID(), creator_name: studio.name, rating: 0, badge: null, is_featured: false, is_published: true, sort_order: 1000, studio_id: studio.id, created_by: session.user.id } });
+}
