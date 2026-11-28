@@ -21,3 +21,14 @@
 .studio-description{max-width:680px;color:#aaa6b4;font-size:11px;line-height:1.7}
 .studio-form .primary{justify-self:start}
 @media(max-width:520px){.studio-form{padding:17px}.studio-form-grid{grid-template-columns:1fr}}
+
+
+.studio-project-list{display:grid;gap:10px;max-width:760px;margin:18px 0 34px}
+.studio-project{display:flex;align-items:center;gap:13px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#111117}
+.studio-project>img{width:48px;height:64px;object-fit:cover;border-radius:5px;background:#222}
+.studio-project-info{display:grid;gap:4px;min-width:0;flex:1}
+.studio-project-info b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-project-info small,.studio-project-status{font-size:9px;color:#9692a0}
+.studio-project-status{color:#8ed6ad}
+.studio-delete{border:1px solid #713c48;background:transparent;color:#e59aaa;border-radius:6px;padding:8px 10px;font-size:10px}
+.studio-empty{max-width:760px;margin:18px 0 34px;padding:24px;border:1px dashed var(--line);border-radius:9px;color:#9995a2;font-size:11px}
