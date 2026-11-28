@@ -198,6 +198,49 @@ export async function uploadAvatar(session: AuthSession, file: File): Promise<st
  if (!response.ok) { const result = await response.json().catch(() => null); throw new Error(result?.message || result?.error || 'Не удалось загрузить аватар.'); }
  return path;
 }
+
+export type UploadedStudioVideo = { path: string; url: string };
+export function getStudioVideoUrl(path: string): string {
+ ensureConfig();
+ return SUPABASE_URL + '/storage/v1/object/public/studio-videos/' + path.split('/').map(encodeURIComponent).join('/');
+}
+export async function uploadStudioVideo(session: AuthSession, studio: StudioRecord, file: File, onProgress: (percent: number) => void): Promise<UploadedStudioVideo> {
+ ensureConfig();
+ const allowed = ['video/mp4', 'video/webm', 'video/quicktime'];
+ if (!allowed.includes(file.type)) throw new Error('Поддерживаются только MP4, WebM и MOV.');
+ if (file.size > 50 * 1024 * 1024) throw new Error('Видео должно быть не больше 50 МБ на бесплатном тарифе Supabase.');
+ const extension = file.type === 'video/webm' ? 'webm' : file.type === 'video/quicktime' ? 'mov' : 'mp4';
+ const path = session.user.id + '/' + studio.id + '/' + crypto.randomUUID() + '.' + extension;
+ await new Promise<void>((resolve, reject) => {
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', SUPABASE_URL + '/storage/v1/object/studio-videos/' + path.split('/').map(encodeURIComponent).join('/'));
+  xhr.setRequestHeader('apikey', SUPABASE_KEY!);
+  xhr.setRequestHeader('Authorization', 'Bearer ' + session.access_token);
+  xhr.setRequestHeader('Content-Type', file.type);
+  xhr.setRequestHeader('x-upsert', 'false');
+  xhr.upload.onprogress = event => { if (event.lengthComputable) onProgress(Math.round(event.loaded / event.total * 100)); };
+  xhr.onload = () => {
+   if (xhr.status >= 200 && xhr.status < 300) resolve();
+   else {
+    let message = 'Не удалось загрузить видео.';
+    try { const data = JSON.parse(xhr.responseText); message = data.message || data.error || message; } catch {}
+    reject(new Error(message));
+   }
+  };
+  xhr.onerror = () => reject(new Error('Ошибка сети при загрузке видео.'));
+  xhr.onabort = () => reject(new Error('Загрузка видео отменена.'));
+  xhr.send(file);
+ });
+ return { path, url: getStudioVideoUrl(path) };
+}
+export async function deleteStudioVideo(session: AuthSession, path: string): Promise<void> {
+ ensureConfig();
+ const response = await fetch(SUPABASE_URL + '/storage/v1/object/studio-videos/' + path.split('/').map(encodeURIComponent).join('/'), {
+  method: 'DELETE',
+  headers: { apikey: SUPABASE_KEY!, Authorization: 'Bearer ' + session.access_token },
+ });
+ if (!response.ok) { const result = await response.json().catch(() => null); throw new Error(result?.message || result?.error || 'Не удалось удалить загруженное видео.'); }
+}
 export async function getLibrary(session: AuthSession): Promise<string[]> {
  const rows = await api<{ item_id: string }[]>('/rest/v1/library_items?select=item_id&user_id=eq.' + encodeURIComponent(session.user.id), { token: session.access_token });
  return rows.map(row => row.item_id);
