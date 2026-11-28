@@ -39,6 +39,9 @@ jobs:
         run: npm ci
 
       - name: Build website
+        env:
+          VITE_SUPABASE_URL: https://qvuydiopuhhflfhlpbsl.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_YxbpHwtak6XGMqXGhR7l5w_M18K1uga
         run: npm run build -- --base=/Nefral/
 
       - name: Upload Pages artifact
